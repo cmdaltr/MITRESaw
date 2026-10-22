@@ -135,6 +135,20 @@ def extract_reg_indicators(
     return registry_identifiers
 
 
+# Misspellings in ATT&CK's own text that would otherwise become indicators nothing contains
+_ATTACK_TYPOS = {"LoadLibrayA": "LoadLibraryA"}
+
+
+def _fix_attack_typos(text):
+    for wrong, right in _ATTACK_TYPOS.items():
+        text = text.replace(wrong, right)
+    return text
+
+
+# "[Software: X] ", "[Campaign: Y] ", "[Software: X via Y] " before a procedure
+_ATTRIBUTION_LABEL = re.compile(r"^(?:\[(?:Software|Campaign): [^\]]*\]\s*)+")
+
+
 def extract_cmd_indicators(description):
     terms_identifiers = re.findall(
         r"(?:(?:<code> ?([^\{\}!<>`]{3,}) ?<\/code>)|(?:` ?([^\{\}!<>`]{3,}) ?`)|(?:\[ ?([^\{\}!<>`]{3,}) ?\]\(https:\/\/attack\.mitre\.org\/software))",
@@ -452,9 +466,13 @@ def extract_indicators(
         if reg_identifiers:
             evidence_dict["reg"] = reg_identifiers
 
-    # extracting commands
-    if "<code>" in description or "`" in description:
-        cmd_identifiers = extract_cmd_indicators(description)
+    # extracting commands. The attribution label MITRESaw puts in front of a procedure
+    # ([Software: X], [Campaign: Y]) isn't procedure text: the software-link pattern read
+    # "Software: X] [X" as a command
+    cmd_text = "||".join([_ATTRIBUTION_LABEL.sub("", software_group_usage), technique_description,
+                          technique_detection])
+    if "<code>" in cmd_text or "`" in cmd_text:
+        cmd_identifiers = extract_cmd_indicators(_fix_attack_typos(cmd_text))
         if cmd_identifiers:
             evidence_dict["cmd"] = cmd_identifiers
 
