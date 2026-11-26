@@ -3,7 +3,7 @@
 Generate a chart showing MITRE ATT&CK technique counts per attribution path
 for key threat groups. Demonstrates why three-path extraction matters.
 
-Data sourced from Archer's mitre_procedures.csv (STIX 2.1, ATT&CK v18.1).
+Data sourced from Shikari's mitre_procedures.csv (STIX 2.1, ATT&CK v18.1).
 """
 
 import matplotlib.pyplot as plt
