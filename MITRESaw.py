@@ -109,6 +109,14 @@ parser.add_argument(
     default=False,
 )
 parser.add_argument(
+    "--plot",
+    help="Generate a matplotlib summary chart (mitresaw_results.png) showing\n"
+         "top techniques and tactic coverage from the run results.\n",
+    action="store_const",
+    const=True,
+    default=False,
+)
+parser.add_argument(
     "-C",
     "--citations",
     help="Collect ALL citation/reference material for each technique.\n"
@@ -447,6 +455,7 @@ def main():
         auto_confirm=args.auto,
         dry_run=args.dry_run,
         include_software=args.software,
+        plot=args.plot,
     )
 
 

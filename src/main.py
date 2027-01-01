@@ -1044,6 +1044,7 @@ def mainsaw(
     auto_confirm=False,
     dry_run=False,
     include_software=False,
+    plot=False,
 ):
 
     # Load STIX data (only check version if -F is used)
@@ -2300,6 +2301,7 @@ def mainsaw(
         build_queries(queries, mitresaw_output_directory, query_pairings)
 
         # Generate evidence report if requested
+        _er_dir = mitresaw_output_directory
         if evidence_report:
             csv_path = os.path.join(
                 mitresaw_output_directory, "ThreatActors_Techniques.csv"
@@ -2346,6 +2348,20 @@ def mainsaw(
                 print(f"     📎 mitre_procedures.xlsx")
                 if _failed_yaml:
                     print(f"     🍠 citations_failed.yaml")
+
+        # Generate matplotlib summary chart if requested
+        if plot:
+            from src.plot_results import plot_results_from_csv
+
+            _plot_csv = os.path.join(
+                _er_dir,
+                "mitre_procedures.csv" if evidence_report else "ThreatActors_Techniques.csv",
+            )
+            if os.path.exists(_plot_csv):
+                _plot_path = os.path.join(_er_dir, "mitresaw_results.png")
+                _written = plot_results_from_csv(_plot_csv, _plot_path)
+                if _written:
+                    print(f"     📊 {_written}")
 
     else:
         print("\n   No evidence could be found which match the provided criteria.")
